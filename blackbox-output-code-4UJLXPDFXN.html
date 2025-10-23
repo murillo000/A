@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz da Consciência Negra</title>
+
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #1b1b1b, #2e2e2e, #000);
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  .container {
+    background: rgba(0, 0, 0, 0.85);
+    border-radius: 20px;
+    padding: 30px;
+    width: 90%;
+    max-width: 450px;
+    text-align: center;
+    box-shadow: 0 0 25px rgba(255,255,255,0.15);
+    animation: fadeIn 0.6s ease-in;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  h1 {
+    font-size: 26px;
+    margin-bottom: 15px;
+    color: #f1c40f;
+    text-shadow: 0 0 10px #f1c40f;
+  }
+
+  p {
+    margin-bottom: 15px;
+    font-size: 16px;
+  }
+
+  button {
+    background: #f1c40f;
+    color: #000;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  button:hover {
+    background: #d4ac0d;
+  }
+
+  .hide {
+    display: none;
+  }
+
+  .question {
+    font-size: 18px;
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+
+  .option {
+    display: block;
+    margin: 10px 0;
+    background: #2c3e50;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .option:hover {
+    background: #34495e;
+  }
+
+  .correct {
+    background: #27ae60 !important;
+  }
+
+  .wrong {
+    background: #e74c3c !important;
+  }
+
+  #score {
+    font-size: 18px;
+    margin-top: 15px;
+  }
+
+  #final-text {
+    margin: 10px 0;
+    font-size: 16px;
+  }
+
+  .footer {
+    margin-top: 10px;
+    font-size: 13px;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- TELA INICIAL -->
+  <div id="start-screen">
+    <h1>Quiz da Consciência Negra ✊🏿</h1>
+    <p>Teste seu conhecimento sobre igualdade racial e figuras históricas!</p>
+    <button id="start-btn">Começar Jogo</button>
+  </div>
+
+  <!-- TELA DO JOGO -->
+  <div id="quiz-screen" class="hide">
+    <div id="question-container">
+      <p class="question" id="question"></p>
+      <div id="options"></div>
+    </div>
+    <p id="score">Pontuação: 0</p>
+  </div>
+
+  <!-- TELA FINAL -->
+  <div id="end-screen" class="hide">
+    <h1>Fim de Jogo 🎯</h1>
+    <p id="final-text"></p>
+    <button id="restart-btn">Jogar Novamente</button>
+    <div class="footer">#ConsciênciaNegra • Educação e Igualdade</div>
+  </div>
+</div>
+
+<!-- Sons -->
+<audio id="sound-correct" src="https://cdn.pixabay.com/audio/2022/03/15/audio_44b7b2a0ee.mp3"></audio>
+<audio id="sound-wrong" src="https://cdn.pixabay.com/audio/2022/03/15/audio_4c8491d287.mp3"></audio>
+
+<script>
+const startBtn = document.getElementById('start-btn');
+const quizScreen = document.getElementById('quiz-screen');
+const startScreen = document.getElementById('start-screen');
+const endScreen = document.getElementById('end-screen');
+const questionEl = document.getElementById('question');
+const optionsEl = document.getElementById('options');
+const scoreEl = document.getElementById('score');
+const finalText = document.getElementById('final-text');
+const restartBtn = document.getElementById('restart-btn');
+
+const soundCorrect = document.getElementById('sound-correct');
+const soundWrong = document.getElementById('sound-wrong');
+
+const questions = [
+  { question: "O que significa o termo desigualdade racial?", 
+    options: ["Diferença cultural entre povos.", "Desigualdade social causada por fatores econômicos apenas.", "Diferença de oportunidades, direitos e tratamento baseados na cor da pele ou origem étnica.", "Conflito político entre diferentes grupos."],
+    answer: "Diferença de oportunidades, direitos e tratamento baseados na cor da pele ou origem étnica."
+  },
+  { question: "Qual é o principal objetivo do movimento negro no Brasil?",
+    options: ["Promover a divisão racial.", "Valorizar a cultura africana e combater o racismo estrutural.", "Criar leis apenas para negros.", "Enfraquecer outras pautas sociais."],
+    answer: "Valorizar a cultura africana e combater o racismo estrutural."
+  },
+  { question: "O que é racismo estrutural?",
+    options: ["Atos isolados de racismo praticados por indivíduos.", "Racismo presente apenas em ambientes de trabalho.", "Formas de discriminação incorporadas nas instituições e práticas sociais.", "Um tipo de preconceito religioso."],
+    answer: "Formas de discriminação incorporadas nas instituições e práticas sociais."
+  },
+  { question: "Quem foi Zumbi dos Palmares?",
+    options: ["Um político contemporâneo.", "Um líder quilombola que lutou contra a escravidão no Brasil.", "Um escritor abolicionista europeu.", "Um líder indígena."],
+    answer: "Um líder quilombola que lutou contra a escravidão no Brasil."
+  },
+  { question: "O Dia da Consciência Negra, celebrado em 20 de novembro, representa:",
+    options: ["A assinatura da Lei Áurea.", "O nascimento de Zumbi dos Palmares.", "O dia da morte de Zumbi e a reflexão sobre a luta contra o racismo.", "O dia da independência do Brasil."],
+    answer: "O dia da morte de Zumbi e a reflexão sobre a luta contra o racismo."
+  },
+  { question: "Qual dessas leis tem relação direta com o combate à discriminação racial no Brasil?",
+    options: ["Lei Maria da Penha.", "Estatuto da Igualdade Racial.", "Código Florestal.", "Lei de Responsabilidade Fiscal."],
+    answer: "Estatuto da Igualdade Racial."
+  },
+  { question: "Quem é Angela Davis e por que é importante para a pauta racial?",
+    options: ["Cantora brasileira.", "Filósofa e ativista negra que luta contra o racismo e o sexismo.", "Atriz americana dos anos 1960.", "Cientista política britânica."],
+    answer: "Filósofa e ativista negra que luta contra o racismo e o sexismo."
+  },
+  { question: "O que são cotas raciais em universidades e concursos públicos?",
+    options: ["Privilégios para determinados grupos.", "Medidas para reparar desigualdades históricas e promover inclusão social.", "Regras que impedem pessoas brancas de estudar.", "Leis de incentivo cultural."],
+    answer: "Medidas para reparar desigualdades históricas e promover inclusão social."
+  },
+  { question: "Qual destas personalidades é reconhecida como importante ativista da luta antirracista no Brasil?",
+    options: ["Pelé", "Lázaro Ramos", "Djamila Ribeiro", "Dom Pedro II"],
+    answer: "Djamila Ribeiro"
+  },
+  { question: "A pauta racial busca:",
+    options: ["Discutir apenas cultura afro-brasileira.", "Promover debates sobre igualdade racial, reparação histórica e combate ao racismo.", "Substituir outras pautas sociais.", "Criar divisões étnicas."],
+    answer: "Promover debates sobre igualdade racial, reparação histórica e combate ao racismo."
+  }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+startBtn.addEventListener('click', startGame);
+restartBtn.addEventListener('click', startGame);
+
+function startGame() {
+  startScreen.classList.add('hide');
+  endScreen.classList.add('hide');
+  quizScreen.classList.remove('hide');
+  currentQuestion = 0;
+  score = 0;
+  scoreEl.textContent = "Pontuação: 0";
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[currentQuestion];
+  questionEl.textContent = q.question;
+  optionsEl.innerHTML = "";
+  q.options.forEach(option => {
+    const btn = document.createElement('div');
+    btn.textContent = option;
+    btn.classList.add('option');
+    btn.onclick = () => selectOption(option, q.answer, btn);
+    optionsEl.appendChild(btn);
+  });
+}
+
+function selectOption(selected, correct, btn) {
+  const allBtns = document.querySelectorAll('.option');
+  allBtns.forEach(b => b.style.pointerEvents = "none");
+
+  if (selected === correct) {
+    btn.classList.add('correct');
+    soundCorrect.play();
+    score += 10;
+  } else {
+    btn.classList.add('wrong');
+    soundWrong.play();
+  }
+
+  scoreEl.textContent = `Pontuação: ${score}`;
+
+  setTimeout(() => {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      showQuestion();
+    } else {
+      endGame();
+    }
+  }, 1000);
+}
+
+function endGame() {
+  quizScreen.classList.add('hide');
+  endScreen.classList.remove('hide');
+  
+  let msg = "";
+  if (score === 100) msg = "Excelente! Você é um verdadeiro defensor da igualdade racial! ✊🏿";
+  else if (score >= 70) msg = "Muito bom! Você tem consciência e conhecimento sobre o tema. 👏";
+  else msg = "Continue aprendendo! A consciência é construída com conhecimento. 🖤";
+
+  finalText.textContent = `${msg} Sua pontuação final foi ${score} pontos.`;
+}
+</script>
+</body>
+</html>
